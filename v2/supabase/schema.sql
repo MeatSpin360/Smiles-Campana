@@ -447,7 +447,43 @@ Paciente: **{{paciente}}** · {{fecha}}
 - **CÓMO DESCANSAR:** durante la primera noche colocá dos almohadas para que tu cabeza quede más alta; así evitás la inflamación en la zona quirúrgica.
 
 **Ante cualquier inquietud o inconveniente, comunicate por WhatsApp al 3487-728866.**
-', 2)
+', 2),
+  ('Consentimiento informado – Extracción', '# CONSENTIMIENTO INFORMADO – EXTRACCIÓN
+
+Lugar y fecha: Campana, {{fecha}}
+
+El/la que suscribe, {{paciente}}, DNI {{dni}}, con domicilio en {{domicilio}}, otorgo mi consentimiento a {{tratamiento}}, propuesto por {{profesional}} ({{matricula}}).{{#menor}} Por ser menor de edad, firma en su representación {{responsable}}, DNI {{responsable_dni}}, en calidad de padre, madre o tutor.{{/menor}}
+
+A tal propósito declaro haber sido informado/a y haber comprendido acabadamente la conveniencia de la extracción del elemento {{pieza}} y las consecuencias de no llevar a cabo dicho tratamiento, así como las complicaciones que pudieren asociarse con la mencionada extracción, las cuales incluyen (aunque no se limitan a) las siguientes:
+
+- Molestias postoperatorias que pueden durar desde unas horas hasta varios días, para lo cual se administrará medicación en caso de ser necesario.
+- Tumefacción postoperatoria del área gingival en la vecindad del diente extraído o tumefacción facial, las cuales pueden persistir durante varios días.
+- Infección, para la cual se indicará medicación.
+- Trismus (limitación de la apertura de la boca), que usualmente dura algunos días pero puede persistir durante un período más prolongado.
+- Posibilidad de producirse una comunicación bucosinusal (______________________).
+- Parestesia (pérdida de sensibilidad).
+- Alveolitis (infección del alvéolo, para lo cual se indicará medicación).
+- Fractura del elemento (y excepcionalmente ósea).
+
+## Indicaciones
+
+Cuando llegue a su casa, después de la operación, conviene guardar reposo por algunas horas, con la cabeza en alto. Colocar una bolsa de hielo en la cara, sobre la región operada, durante quince minutos, con quince minutos de descanso, por el término de varias horas. Con este método se logra combatir el edema (hinchazón) postoperatorio.
+
+No realizar enjuagues hasta que hayan pasado por lo menos 6 horas desde el momento de la intervención. La gasa protectora de la herida colocada por el profesional en el consultorio debe retirarse al cabo de 1 hora de finalizada la intervención. Si le sangra en horas durante las cuales no pudiera concurrir al consultorio, haga un bollo de gasa esterilizada del tamaño de una nuez y aplíquelo sobre la herida, apretando fuertemente con los dientes antagonistas. Consérvelo en su sitio hasta que vuelva al consultorio, lo que ha de ser lo antes posible. No ingiera alimentos muy calientes (sopas) ni realice succiones con mucha fuerza (mate), pues puede disolverse el coágulo sanguíneo y provocar hemorragias o infecciones.
+
+## Medicación indicada
+
+________________________________________________
+________________________________________________
+
+Todas mis dudas han sido aclaradas y estoy completamente de acuerdo con lo consignado en esta fórmula de consentimiento. Si al momento de la intervención surgiera una situación anatomopatológica distinta y más grave que la prevista, doy mi consentimiento para que se actúe del modo más conocido, según la ciencia y conciencia, respecto a lo programado, por el exclusivo interés de mi salud.
+
+Asimismo, doy mi consentimiento para la administración de la anestesia local que se aplicará para la realización de dicho tratamiento, y me comprometo a regresar a la próxima consulta el día ______________ a las ________ h.
+
+Firma del paciente o representante ______________________________
+Aclaración ______________________________
+Firma del profesional ______________________________
+', 3)
 ) v(nombre, contenido, orden)
 where not exists (select 1 from plantillas);
 

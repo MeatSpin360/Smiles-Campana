@@ -101,6 +101,8 @@ export function rellenar(contenido, valores) {
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function enLinea(texto) {
+  // Un renglón que es solo una línea (por ejemplo, para escribir la medicación) ocupa todo el ancho
+  if (/^_{3,}$/.test(String(texto).trim())) return '<span class="linea linea-completa"></span>';
   return esc(texto)
     .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/_{3,}/g, (m) => `<span class="linea" style="min-width:${Math.min(m.length * 0.45, 14)}em"></span>`)
@@ -160,7 +162,9 @@ export const ESTILOS_DOCUMENTO = `
   .doc .linea { display: inline-block; border-bottom: 1px solid #262140; height: 1em; vertical-align: baseline; }
   .doc .marca-opcional { background: #fbf1cf; color: #6b5308; border-radius: 4px; padding: 0 4px; font-size: 0.8em; font-weight: 600; }
   .doc .campo-plantilla { background: #e8e7f5; color: #4b4796; border-radius: 4px; padding: 0 4px; font-size: 0.9em; }
-  .doc p.renglones { text-align: left; margin-top: 22px; line-height: 2.4; }
+  .doc p.renglones { text-align: left; margin-top: 22px; line-height: 2.4; break-inside: avoid; }
+  .doc .linea-completa { display: block; width: 100%; height: 1.5em; }
+  .doc h1, .doc h2 { break-after: avoid; }
 `;
 
 /** Imprime (o guarda como PDF) un documento ya completado, con el encabezado del consultorio. */

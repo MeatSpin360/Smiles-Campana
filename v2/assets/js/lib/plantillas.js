@@ -56,6 +56,25 @@ export function camposPropios(contenido) {
   return vistos;
 }
 
+/**
+ * Plantilla general (folleto informativo): no tiene datos para completar ni partes opcionales.
+ * Se imprime tal cual desde la pestaña Documentos y no se ofrece en la ficha del paciente.
+ */
+export const esGeneral = (contenido) => !/\{\{\s*[#/]?\s*[a-z0-9_áéíóúñ]+\s*\}\}/i.test(String(contenido || ''));
+
+/**
+ * Texto para imprimir "en blanco": con las partes opcionales incluidas y los datos del paciente como líneas
+ * para completar a mano. Los del consultorio (profesional, matrícula, domicilio) sí se completan.
+ */
+export function enBlanco(contenido) {
+  const c = String(contenido || '');
+  return rellenar(aplicarBloques(c, new Set(bloquesDe(c))), {
+    profesional: CONSULTORIO.profesional || '',
+    matricula: CONSULTORIO.matricula || '',
+    consultorio: CONSULTORIO.direccion || '',
+  });
+}
+
 /** Valores automáticos para un paciente. */
 export function valoresAuto(p, fecha = new Date()) {
   return {

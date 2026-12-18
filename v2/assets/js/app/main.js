@@ -37,6 +37,7 @@ const RUTAS = [
   { p: '/pacientes', roles: ['recepcion', 'odontologia', 'admin'], vista: () => import('./staff/pacientes.js').then((m) => m.pacientes) },
   { p: '/pacientes/:id', roles: ['recepcion', 'odontologia', 'admin'], vista: () => import('./staff/ficha.js').then((m) => m.ficha) },
   { p: '/pacientes/:id/:pestana', roles: ['recepcion', 'odontologia', 'admin'], vista: () => import('./staff/ficha.js').then((m) => m.ficha) },
+  { p: '/documentos', roles: ['recepcion', 'odontologia', 'admin'], vista: () => import('./staff/documentos.js').then((m) => m.documentosGenerales) },
   { p: '/horarios', roles: ['recepcion', 'admin'], vista: () => import('./staff/horarios.js').then((m) => m.horarios) },
   { p: '/usuarios', roles: ['admin'], vista: () => import('./staff/usuarios.js').then((m) => m.usuarios) },
   { p: '/panel', roles: ['admin'], vista: () => import('./staff/panel.js').then((m) => m.panel) },
@@ -59,6 +60,7 @@ const MENU = {
     { ruta: '/', texto: 'Hoy', icono: 'casa', roles: ['recepcion', 'odontologia', 'admin'] },
     { ruta: '/agenda', texto: 'Agenda', icono: 'calendario', roles: ['recepcion', 'odontologia', 'admin'] },
     { ruta: '/pacientes', texto: 'Pacientes', icono: 'personas', roles: ['recepcion', 'odontologia', 'admin'] },
+    { ruta: '/documentos', texto: 'Documentos', corto: 'Docs', icono: 'nota', roles: ['recepcion', 'odontologia', 'admin'] },
     { ruta: '/caja', texto: 'Caja', icono: 'pago' },
     { ruta: '/horarios', texto: 'Horarios', icono: 'reloj', roles: ['recepcion'] },
     // El admin tiene Horarios y Usuarios dentro del Panel
@@ -294,8 +296,9 @@ function marco(contenido, ruta) {
   const esPaciente = perfil.rol === 'paciente';
   const items = (esPaciente ? MENU.paciente : MENU.personal).filter((i) => !i.roles || i.roles.includes(perfil.rol));
   const activo = (r) => (r === '/' ? ruta === '/' || ruta === '/pedir-turno' && esPaciente : ruta === r || ruta.startsWith(`${r}/`));
-  const enlace = (i, clase) => h(`a.${clase}`, { href: `#${i.ruta}`, 'aria-current': activo(i.ruta) ? 'page' : null },
-    h('span.icono', { html: ICONOS[i.icono] }), h('span', i.texto));
+  // En el menú de abajo del celular, "corto" (si lo tiene) para que entre sin cortarse
+  const enlace = (i, clase, corto = false) => h(`a.${clase}`, { href: `#${i.ruta}`, 'aria-current': activo(i.ruta) ? 'page' : null, title: corto && i.corto ? i.texto : null },
+    h('span.icono', { html: ICONOS[i.icono] }), h('span', corto && i.corto ? i.corto : i.texto));
   const nombre = [perfil.nombre, perfil.apellido].filter(Boolean).join(' ') || perfil.email;
 
   const usuario = h('div.usuario',
@@ -315,7 +318,7 @@ function marco(contenido, ruta) {
         h('span.barra-rol', ROLES[perfil.rol]),
         h('button.btn-icono', { type: 'button', 'aria-label': 'Cerrar sesión', onclick: salir, html: ICONOS.salir })),
       h('main.principal', bandaMantenimiento(perfil.rol), contenido),
-      h('nav.menu-inferior', { 'aria-label': 'Secciones' }, items.map((i) => enlace(i, 'menu-inf-item')))));
+      h('nav.menu-inferior', { 'aria-label': 'Secciones' }, items.map((i) => enlace(i, 'menu-inf-item', true)))));
 }
 
 // ---------- Arranque ----------

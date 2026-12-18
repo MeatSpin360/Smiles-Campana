@@ -433,7 +433,21 @@ Paciente: **{{paciente}}** · {{fecha}}
 1. NO ALIMENTARSE CON LAS MANOS: SIEMPRE UTILIZAR CUCHILLO Y TENEDOR, CORTAR EN TROZOS PEQUEÑOS.
 1. HIGIENIZARSE LUEGO DE CADA COMIDA, CON CEPILLO, PASTA E INTERDENTALES.
 1. SI SE DESPRENDE UN BRACKET, INFORMAR CUANTO ANTES AL PROFESIONAL.
-', 1)
+', 1),
+  ('Indicaciones post cirugía', '# INDICACIONES POST CIRUGÍA
+
+- **NO FUMAR:** el humo del cigarrillo irrita los tejidos operados y puede retrasar la curación de las heridas, aumentando el riesgo de infección.
+- **REPOSO:** durante los dos o tres días posteriores a la cirugía mantené reposo, limitando la actividad física, los deportes y el levantamiento de peso; así evitás el sangrado en la zona quirúrgica. No te expongas al sol ni a lugares de mucha temperatura.
+- **MEDICACIÓN:** es natural sentir dolor o molestias luego de la cirugía. Para aliviarlos, te recordamos tomar la medicación indicada por tu odontóloga.
+- **INFLAMACIÓN:** es normal que se hinche la zona. Para reducirlo, colocá una bolsa de hielo en la zona, evitando que esté en contacto directo con la piel.
+- **HIGIENE DE TU BOCA:** evitá escupir, enjuagar o succionar durante las primeras 24 h luego de la cirugía. La higiene bucal debe ser la habitual, evitando el cepillado directo sobre la zona de la herida para no alterar la cicatrización.
+- **HEMORRAGIA:** es normal que salga un poco de sangre de la herida. En ese caso, doblá una gasa y colocala en la zona haciendo presión durante 30 minutos. Si el sangrado continúa, consultá a tu odontóloga.
+- **USO DE PRÓTESIS:** si usás algún tipo de prótesis, evitá colocártela durante las 48 h posteriores a la cirugía.
+- **ALIMENTACIÓN:** evitá comer hasta que hayan pasado los efectos de la anestesia. Tomá líquidos fríos. Se recomienda no consumir bebidas alcohólicas ni calientes, lácteos, ni alimentos grasos, duros, con semillas o muy pequeños, porque pueden quedar restos en la herida.
+- **CÓMO DESCANSAR:** durante la primera noche colocá dos almohadas para que tu cabeza quede más alta; así evitás la inflamación en la zona quirúrgica.
+
+**Ante cualquier inquietud o inconveniente, comunicate por WhatsApp al 3487-728866.**
+', 2)
 ) v(nombre, contenido, orden)
 where not exists (select 1 from plantillas);
 

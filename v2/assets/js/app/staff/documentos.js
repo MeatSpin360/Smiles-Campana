@@ -1,11 +1,13 @@
-// Documentos del paciente (contrato, indicaciones...) generados desde plantillas, y el editor de plantillas
-// del Panel. El texto de cada documento queda guardado tal como se imprimió.
+// Documentos del paciente (contrato, indicaciones...) generados desde plantillas, la pestaña Documentos del menú
+// (folletos generales y plantillas para completar) y el editor de plantillas del Panel. El texto de cada documento
+// generado queda guardado tal como se imprimió.
 import { h, vaciar } from '../../lib/dom.js';
 import { aviso, confirmar, conCarga, hoja, mensajeError } from '../../lib/ui.js';
 import { edad, fechaCorta, hoy } from '../../lib/dates.js';
 import { prepararComprobante, MAX_DOCUMENTO } from '../../lib/imagenes.js';
-import { CAMPOS_AUTO, ESTILOS_DOCUMENTO, aHtml, aplicarBloques, bloquesDe, camposPropios, etiquetaBloque, etiquetaCampo, fechaDocumento, imprimirDocumento, rellenar, valoresAuto } from '../../lib/plantillas.js';
+import { CAMPOS_AUTO, ESTILOS_DOCUMENTO, aHtml, aplicarBloques, bloquesDe, camposPropios, enBlanco, esGeneral, etiquetaBloque, etiquetaCampo, fechaDocumento, imprimirDocumento, rellenar, valoresAuto } from '../../lib/plantillas.js';
 import { encabezado } from '../comunes.js';
+import { buscadorPaciente } from './comun.js';
 import { ICONOS } from '../iconos.js';
 
 const icono = (n) => h('span.icono-btn', { html: ICONOS[n] });
@@ -31,11 +33,12 @@ async function abrirArchivo(api, doc, boton) {
 }
 
 // ---------- Generar un documento ----------
-function generar(ctx, p, plantillas, anteriores) {
+// Solo con las plantillas para completar (las generales se imprimen desde la pestaña Documentos).
+function generar(ctx, p, plantillas, anteriores, { plantillaId = null } = {}) {
   return new Promise((resolve) => {
     let creado = false;
-    const activas = plantillas.filter((t) => t.activa);
-    const elegir = h('select', { 'aria-label': 'Plantilla' }, activas.map((t) => h('option', { value: t.id }, t.nombre)));
+    const activas = plantillas.filter((t) => t.activa && !esGeneral(t.contenido));
+    const elegir = h('select', { 'aria-label': 'Plantilla' }, activas.map((t) => h('option', { value: t.id, selected: t.id === plantillaId }, t.nombre)));
     const interruptores = h('div.partes-opcionales');
     const campos = h('div.campos-documento');
     const vista = h('div.doc.vista-documento');
@@ -82,7 +85,7 @@ function generar(ctx, p, plantillas, anteriores) {
       const t = plantilla();
       for (const [k, i] of Object.entries(entradas)) escrito[k] = i.value;
       entradas = {};
-      if (!t) { vaciar(campos, h('p.vacio', 'No hay plantillas activas. El admin las agrega desde Panel → Plantillas.')); return; }
+      if (!t) { vaciar(campos, h('p.vacio', 'No hay plantillas para completar activas. El admin las agrega desde Panel → Plantillas.')); return; }
       const enUso = usados(texto());
       const auto = valoresAuto(p);
       // Lo que viene de la ficha se puede corregir; lo propio de la plantilla se sugiere del documento anterior
@@ -110,7 +113,7 @@ function generar(ctx, p, plantillas, anteriores) {
 
     const guardar = h('button.btn.btn-primario', { type: 'button', disabled: !activas.length }, icono('nota'), 'Guardar e imprimir');
     const { cerrar } = hoja({
-      titulo: 'Nuevo documento',
+      titulo: `Nuevo documento · ${nombreDe(p)}`,
       ancho: 'ancho',
       cuerpo: h('div.generar-documento',
         h('div.generar-datos', h('label.campo', h('span', 'Plantilla'), elegir), interruptores, campos, avisoFicha),
@@ -207,18 +210,77 @@ export async function vistaDocumentos(ctx, p) {
       documentos.length ? h('ul.lista-documentos', documentos.map(fila)) : h('p.vacio', 'Todavía no hay documentos.')));
 }
 
+// ---------- Pestaña "Documentos" del menú ----------
+// Generales: folletos informativos que se imprimen tal cual. Para completar: se imprimen en blanco (los datos del
+// paciente quedan como líneas) o se asignan a un paciente, y entonces se guardan en su ficha como siempre.
+function elegirPaciente(ctx, titulo) {
+  return new Promise((resolve) => {
+    let elegido = null;
+    const { cerrar } = hoja({
+      titulo,
+      cuerpo: buscadorPaciente({ api: ctx.api, alElegir: (p) => { elegido = p; cerrar(); } }),
+      alCerrar: () => resolve(elegido),
+    });
+  });
+}
+
+export async function documentosGenerales(ctx) {
+  const plantillas = await ctx.api.plantillas();
+  const activas = plantillas.filter((t) => t.activa);
+  const generales = activas.filter((t) => esGeneral(t.contenido));
+  const paraCompletar = activas.filter((t) => !esGeneral(t.contenido));
+  const boton = (texto, icon, clase, fn) => {
+    const b = h(`button.btn.btn-chico.${clase}`, { type: 'button' }, icon ? icono(icon) : null, texto);
+    b.onclick = () => fn(b);
+    return b;
+  };
+  const fila = (t, acciones, nota) => h('li.fila-documento',
+    h('div.documento-datos', h('strong', t.nombre), nota ? h('span.texto-suave.nota-chica', nota) : null),
+    h('div.documento-acciones', acciones));
+
+  const asignar = async (t) => {
+    const p = await elegirPaciente(ctx, `Asignar "${t.nombre}" a un paciente`);
+    if (!p) return;
+    const anteriores = await ctx.api.documentos(p.id);
+    await generar(ctx, p, plantillas, anteriores, { plantillaId: t.id }); // queda en la ficha del paciente
+  };
+
+  const admin = ctx.rol === 'admin';
+  return h('div.vista-documentos',
+    encabezado('Documentos', 'Folletos e indicaciones para entregar, y documentos para completar con los datos de un paciente.',
+      admin ? h('a.btn.btn-secundario', { href: '#/panel/plantillas' }, icono('lapiz'), 'Editar plantillas') : null),
+    h('section.panel',
+      h('h2', 'Generales'),
+      h('p.texto-suave.nota-chica', 'Se imprimen tal cual, sin datos del paciente.'),
+      generales.length
+        ? h('ul.lista-documentos', generales.map((t) => fila(t, [
+          boton('Imprimir', 'nota', 'btn-primario', () => imprimirDocumento({ titulo: t.nombre, contenido: t.contenido })),
+        ])))
+        : h('p.vacio', 'Todavía no hay documentos generales.')),
+    h('section.panel',
+      h('h2', 'Para completar'),
+      h('p.texto-suave.nota-chica', 'En blanco, los datos salen como líneas para completar a mano y no se guarda nada. Asignado a un paciente, se completa con sus datos y queda en su ficha.'),
+      paraCompletar.length
+        ? h('ul.lista-documentos', paraCompletar.map((t) => fila(t, [
+          boton('Imprimir en blanco', 'nota', 'btn-secundario', () => imprimirDocumento({ titulo: t.nombre, contenido: enBlanco(t.contenido) })),
+          boton('Asignar paciente', 'persona', 'btn-primario', () => asignar(t).catch((e) => aviso(mensajeError(e), 'error'))),
+        ])))
+        : h('p.vacio', 'Todavía no hay documentos para completar.')));
+}
+
 // ---------- Panel → Plantillas (admin) ----------
 export async function plantillasPanel(ctx) {
   let lista = await ctx.api.plantillas();
   const contenedor = h('div.plantillas-panel');
 
   const dibujarLista = () => vaciar(contenedor,
-    encabezado('Plantillas de documentos', 'Los textos que se completan con los datos del paciente. Los cambios valen para los documentos nuevos; los ya generados no cambian.',
+    encabezado('Plantillas de documentos', 'Las que no tienen datos para completar son generales (folletos): se imprimen tal cual desde Documentos y no aparecen en la ficha del paciente. Los cambios valen para los documentos nuevos; los ya generados no cambian.',
       h('button.btn.btn-primario', { type: 'button', onclick: () => editar(null) }, icono('mas'), 'Nueva plantilla')),
     h('section.panel', lista.length ? h('ul.lista-plantillas', lista.map((t) => h('li',
       h('button.fila-plantilla', { type: 'button', onclick: () => editar(t) },
         h('strong', t.nombre),
         h('span.texto-suave.nota-chica', t.actualizado_en ? `Modificada el ${fechaCorta(t.actualizado_en)}${t.actualizado_por_nombre ? ` por ${t.actualizado_por_nombre}` : ''}` : 'Texto inicial'),
+        h('span.etiqueta', esGeneral(t.contenido) ? 'General' : 'Para completar'),
         t.activa ? null : h('span.etiqueta', 'Desactivada'))))) : h('p.vacio', 'No hay plantillas.')));
 
   function editar(t) {
